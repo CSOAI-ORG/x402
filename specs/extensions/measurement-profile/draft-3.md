@@ -65,6 +65,9 @@ node --test specs/extensions/measurement-profile/draft-2/observe-http.test.mjs
 node --test specs/extensions/measurement-profile/draft-3/draft-3.test.mjs
 python3 specs/extensions/measurement-profile/draft-3/check-python.py
 node specs/extensions/measurement-profile/draft-3/cross-check.mjs
+node specs/extensions/measurement-profile/draft-2/replay.mjs specs/extensions/measurement-profile/draft-2 specs/extensions/measurement-profile/draft-3/fixtures/pass-complete-accounting.json
 ```
+
+The last command replays the positive unpaid record against the three pinned files. Of three synthetic resources, all three had an availability observation and one timed out. Two returned an HTTP response, one of which lacked the expected challenge. One header contained readable terms. The other two resources had no readable terms. The HTTP method checks reachability and challenge correctness. Payee-address validation is outside its scope, so the record lists `x402.payto-nonzero` under `not_measured`. The replay declines records that also claim a measured check outside this method. A replay with zero observed units reports unmeasured coverage.
 
 `draft-3/fixtures/` contains two valid records (`pass-complete-accounting.json` for an `unpaid_request` run and `pass-permissioned-grant.json` for a `permissioned` run with a pinned grant) and eight one-edit negative controls covering each new rule above. Both the zero-dependency Node checker and the independent Python checker (`cryptography` for Ed25519) evaluate all 28 signed fixtures across `draft-1`, `draft-2` and `draft-3`.

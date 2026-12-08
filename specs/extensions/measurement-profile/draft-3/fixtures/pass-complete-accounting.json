@@ -1,9 +1,9 @@
 {
-  "summary": "Synthetic draft-3 conformance case: pass-complete-accounting (romeoreynolds #1/#2/#5 valid baseline)",
+  "summary": "Synthetic draft-3 conformance case: pass-complete-accounting (complete accounting for the two checks in the pinned HTTP method)",
   "signed_with": "did:web:publisher.example#test-key-1",
   "pointer": {
     "uri": "https://publisher.example/records/draft-3/pass-complete-accounting.json",
-    "sha256": "10aae9c9bce63c0e6e82ef905aacceea547784c7fc8a475402de4ac40523fa47"
+    "sha256": "96adfb07a3285c0893850559a3cc421f484ef77b38345bcf959522b3f0dc4373"
   },
   "record": {
     "profile": "x402-measurement-profile/draft-3",
@@ -28,12 +28,6 @@
       }
     },
     "checks": [
-      {
-        "id": "x402.payto-nonzero",
-        "level": "passive",
-        "checked": 2,
-        "failed": 0
-      },
       {
         "id": "x402.availability",
         "level": "passive",
@@ -67,9 +61,14 @@
         "id": "x402.payto-key-storage",
         "level": "permissioned",
         "reason": "not_defined"
+      },
+      {
+        "id": "x402.payto-nonzero",
+        "level": "passive",
+        "reason": "out_of_scope"
       }
     ],
-    "signature": "ed25519:Eg3nGmwY6hBlR3CLattpavOKISo8bGoqixPf0fga4VORQSHIhVgaR+F6+qM1xbw9zvfmccMoaBp/EnJcwTeZDQ=="
+    "signature": "ed25519:mp03KIf+dUwZ9jaXd2aY88AIMHYq7egiDSUTAE5hIG1Ydii7/fHHo0wYWjY6+rJcEqpzBX9ESaosPiUUvKuxDg=="
   },
   "expect": {
     "verdict": "valid"

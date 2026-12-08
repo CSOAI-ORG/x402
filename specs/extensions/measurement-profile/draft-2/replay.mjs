@@ -11,8 +11,12 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 export function verifyHttpRecord(fixture, keySet, bytes) {
   const reason = evaluate(fixture.pointer, fixture.record, keySet);
   if (reason !== null) return { verdict: "invalid_record", reason };
-  if (fixture.record.profile !== "x402-measurement-profile/draft-2") return { verdict: "not_evaluated", reason: "profile_not_supported" };
+  const draft3 = fixture.record.profile === "x402-measurement-profile/draft-3";
+  if (!draft3 && fixture.record.profile !== "x402-measurement-profile/draft-2") return { verdict: "not_evaluated", reason: "profile_not_supported" };
   const definition = fixture.record.definition;
+  if (draft3 && (definition.probe_level !== "unpaid_request" || definition.unit !== "resource")) {
+    return { verdict: "not_evaluated", reason: "outside_http_method" };
+  }
   for (const name of ["population", "method", "observations"]) {
     if (!definition[name] || !bytes[name]) return { verdict: "not_evaluated", reason: "evidence_unavailable", source: name };
     if (sha(bytes[name]) !== definition[name].sha256) return { verdict: "invalid_evidence", reason: "evidence_digest_mismatch", source: name };
@@ -27,13 +31,18 @@ export function verifyHttpRecord(fixture, keySet, bytes) {
       return { verdict: "not_evaluated", reason: "definition_incomplete" };
     }
     const summary = summarizeHttp(population, captures, method);
-    if (!summary.checks.every((observed) => fixture.record.checks.some((check) => check.id === observed.id))) {
+    if (draft3 && fixture.record.checks.some((stated) => !summary.checks.some((check) => check.id === stated.id))) {
+      return { verdict: "not_evaluated", reason: "outside_http_method" };
+    }
+    if (!draft3 && !summary.checks.every((observed) => fixture.record.checks.some((check) => check.id === observed.id))) {
       return { verdict: "not_evaluated", reason: "both_http_results_required" };
     }
     for (const observed of summary.checks) {
       const stated = fixture.record.checks.find((check) => check.id === observed.id);
-      if (!stated) continue;
-      if (stated.checked !== observed.checked || stated.failed !== observed.failed) return { verdict: "invalid_evidence", reason: "counts_mismatch", check: observed.id };
+      // The draft-3 structural checker has already required every check exactly
+      // once. A zero denominator belongs in not_measured for that version.
+      if (draft3 && !stated && observed.checked === 0) continue;
+      if (!stated || stated.checked !== observed.checked || stated.failed !== observed.failed) return { verdict: "invalid_evidence", reason: "counts_mismatch", check: observed.id };
     }
     if (definition.terms_source !== summary.terms_source) return { verdict: "invalid_evidence", reason: "terms_source_mismatch" };
     return { verdict: "reproduced", scope: "two_unpaid_http_checks_only", summary };
@@ -45,7 +54,7 @@ export function verifyHttpRecord(fixture, keySet, bytes) {
 function main() {
   const root = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL(".", import.meta.url));
   const read = (name) => readFileSync(resolve(root, name));
-  const fixture = JSON.parse(read("fixtures/pass-http-partial.json"));
+  const fixture = JSON.parse(process.argv[3] ? readFileSync(resolve(process.argv[3])) : read("fixtures/pass-http-partial.json"));
   const keys = JSON.parse(readFileSync(new URL("../fixtures/key-set.json", import.meta.url)));
   const bytes = Object.fromEntries(["population", "method", "observations"].map((name) => [name, read(name + ".json")]));
   const result = verifyHttpRecord(fixture, keys, bytes);
