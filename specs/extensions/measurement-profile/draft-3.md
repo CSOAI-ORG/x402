@@ -41,11 +41,12 @@ In `draft-1` and `draft-2`, `x402.settle-idempotency` combined two distinct beha
 
 ## 4. Validation additions
 
-`draft-3` preserves the validation order of `draft-1` and `draft-2`, inserting its new checks at their corresponding requirements:
+`draft-3` inherits the [8 December Unicode scalar and exact-count erratum](draft-2/UNICODE-ERRATUM.md) (addressing [DSHCorrectover's lone-surrogate divergence finding](https://github.com/x402-foundation/x402/pull/4563#issuecomment-7473574722): unpaired surrogates and RFC 7493 §2.1 noncharacters reject with `invalid_unicode` before canonicalization or signature checks, and counts are restricted to nonnegative IEEE-754 safe integers) and preserves the validation order of `draft-1` and `draft-2`, inserting its new checks at their corresponding requirements:
 
 | Reason | Requirement | Condition in `draft-3` |
 | --- | --- | --- |
-| `malformed` | — | `definition.permission` appears when `probe_level` is not `permissioned`, has unknown/empty fields or invalid `as_of`, or `not_measured[].reason` is outside `{no_permission, out_of_scope, fetch_failed, not_defined}`. |
+| `invalid_unicode` | — | Any string or property name in `record`, `pointer`, or `keySet` contains a lone UTF-16 surrogate (`U+D800..U+DFFF`) or RFC 7493 §2.1 noncharacter. |
+| `malformed` | — | `definition.permission` appears when `probe_level` is not `permissioned`, has unknown/empty fields or invalid `as_of`, `not_measured[].reason` is outside `{no_permission, out_of_scope, fetch_failed, not_defined}`, or any count exceeds `Number.MAX_SAFE_INTEGER`. |
 | `not_pinned` | 2 | `definition.permission` lacks a 64-character lowercase hex `sha256`. |
 | `definition_missing` | 4 | A check id is outside §2 (including the retired combined `x402.settle-idempotency`), or `x402.payto-key-storage` appears in `checks`. |
 | `terms_unavailable` | 4 | `x402.payto-nonzero` appears in `checks` while `definition.terms_source` is `none` or `unobserved`. |
