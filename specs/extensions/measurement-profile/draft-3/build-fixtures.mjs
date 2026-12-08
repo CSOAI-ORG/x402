@@ -107,7 +107,13 @@ const basePermissioned = {
 mkdirSync(root + "fixtures", { recursive: true });
 
 const specs = [
-  ["pass-complete-accounting", baseUnpaid, () => {}, null, "romeoreynolds #1/#2/#5 valid baseline"],
+  ["pass-complete-accounting", baseUnpaid, (record) => {
+    // This positive example pins the HTTP-envelope method. Its two checks are
+    // reproducible from the captures; the method does not test network addresses.
+    const payee = record.checks.find((check) => check.id === "x402.payto-nonzero");
+    record.checks = record.checks.filter((check) => check !== payee);
+    record.not_measured.push({ id: payee.id, level: payee.level, reason: "out_of_scope" });
+  }, null, "complete accounting for the two checks in the pinned HTTP method"],
   ["pass-permissioned-grant", basePermissioned, () => {}, null, "romeoreynolds #4/#5 valid permissioned record with grant pin"],
   [
     "omitted-permissioned-check",
