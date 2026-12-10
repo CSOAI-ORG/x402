@@ -7,13 +7,31 @@ x402 check in the record is unmeasured.
 ## What this is
 
 A signed `x402-measurement-profile/draft-2` record whose population is the
-frozen MCP registry census (T22 snapshot, 6,423 unique MCP server hosts,
-`listing`-derived). The record deliberately reports **zero** x402 checks:
+frozen MCP registry census (T22 snapshot, 6,423 unique registry
+listing endpoint URLs, `listing`-derived; see the operational unit
+definition below). The record deliberately reports **zero** x402 checks:
 `checks` is empty and all six defined checks sit in `not_measured`. This
 exercises the profile's own discipline — a record from a foreign domain must
 stay valid while reporting nothing, and the denominator
 (`population.size - checked = 6,423`) must remain visible rather than being
 invented as coverage.
+
+## Operational unit definition (denominator)
+
+`definition.unit: "host"` in the signed record is an **operational label for
+one registry listing endpoint URL string** — not a canonical DNS hostname and
+not an independently probed live server. The frozen population contains 6,423
+distinct URL strings. Parsing them into hostnames yields fewer distinct
+values: 5,460 distinct hostnames via Python `urllib.parse.urlsplit`, 5,459 via
+Node WHATWG `URL` (which rejects one string), and 68 URL strings contain
+`{...}` template braces (34 of them inside the hostname). Therefore 6,423 is
+not a count of unique parsed DNS hostnames, and the fixture makes no such
+claim. The signed record is unchanged by this clarification — the count is
+correct for the declared unit; only prose wording is corrected here
+("unique hosts" → "unique listing endpoint URLs"). First-party Council review
+(2026-12-10) byte-exactly reconstructed the population against the SHA-256
+pin and requested this clarification; the reconstruction itself is recorded
+as independent verification.
 
 ## Expected output, stated in advance
 
@@ -49,7 +67,7 @@ draft-2 Python checker (Python 3.12, `cryptography`; tested with 50.0.0 and
 | --- | --- |
 | Population file (in this PR) | `specs/extensions/measurement-profile/fixtures/census-stress/population.json` |
 | Population SHA-256 | `c70d4a92d61f01052190350d5ffd0602d27262d43191b30b7d568af64b6d5241` |
-| Population size | 6,423 unique hosts (sorted; 6,423 records, 0 duplicates) |
+| Population size | 6,423 unique listing endpoint URLs (sorted; 6,423 records, 0 duplicates) |
 | Upstream snapshot | `DSHCorrectover/mcp-registry-census` @ commit `49c42fd9f4f363e6a472b64622eea2e76487a18c` |
 | Upstream batch files | `endpoints-t22full-b2.txt` … `b8.txt` (1,000+1,000+1,000+1,000+1,000+1,000+423 = 6,423), digests pinned in that repo's `MANIFEST.sha256` |
 | Fetch harness | `tools/census_probe_py.py` @ same commit, SHA-256 `16cdfb435827af6ea894b497b4099f12bc91fa17321fac2eedcc2350a3dd9669` |
