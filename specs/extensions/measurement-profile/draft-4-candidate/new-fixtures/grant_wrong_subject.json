@@ -1,0 +1,85 @@
+{
+  "id": "grant_wrong_subject",
+  "pointer": {
+    "uri": "https://example.invalid/test",
+    "sha256": "c1d044c438115ff6ffef9f1054a63eabd7f636846b90b5c89639dfb7290ce939"
+  },
+  "record": {
+    "profile": "x402-measurement-profile/draft-4-candidate",
+    "kid": "did:web:test.invalid#draft4-lab-only",
+    "definition": {
+      "probe_level": "permissioned",
+      "unit": "intent",
+      "population": {
+        "uri": "https://example.invalid/pop",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size": 3
+      },
+      "as_of": "2026-12-07T00:00:00Z",
+      "terms_source": "header",
+      "permission": {
+        "granted_by": "did:web:test.invalid",
+        "uri": "https://example.invalid/grant",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "scope": {
+          "population_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "as_of": "2026-12-06T00:00:00Z"
+      }
+    },
+    "checks": [
+      {
+        "id": "x402.client-intent-nonce",
+        "level": "passive",
+        "checked": 2,
+        "failed": 1
+      }
+    ],
+    "not_measured": [
+      {
+        "id": "x402.payto-nonzero",
+        "level": "passive",
+        "reason": "out_of_scope"
+      },
+      {
+        "id": "x402.availability",
+        "level": "passive",
+        "reason": "out_of_scope"
+      },
+      {
+        "id": "x402.challenge-correctness",
+        "level": "passive",
+        "reason": "out_of_scope"
+      },
+      {
+        "id": "x402.seller-retry-idempotency",
+        "level": "permissioned",
+        "reason": "out_of_scope"
+      },
+      {
+        "id": "x402.replay-protection",
+        "level": "permissioned",
+        "reason": "out_of_scope"
+      },
+      {
+        "id": "x402.payto-key-storage",
+        "level": "permissioned",
+        "reason": "out_of_scope"
+      },
+      {
+        "id": "x402.paid-delivery",
+        "level": "passive",
+        "reason": "out_of_scope"
+      },
+      {
+        "id": "x402.output-match",
+        "level": "passive",
+        "reason": "out_of_scope"
+      }
+    ],
+    "signature": "ed25519:8lix8ievaaZXIhV8G76zjXsQn2D1k5Wxe3Zoe6tdDStFC3naUrUXzFxIxbZ6VLr1+Z5gJ1Z8Srsj4SCkRv/UDQ=="
+  },
+  "context": {},
+  "expected": "grant_scope_unbound",
+  "commitment": "not_shown"
+}
