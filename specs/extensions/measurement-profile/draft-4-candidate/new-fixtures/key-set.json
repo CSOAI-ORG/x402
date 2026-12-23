@@ -1,0 +1,10 @@
+{
+  "keys": [
+    {
+      "kid": "did:web:test.invalid#draft4-lab-only",
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "06X6n5DyxD0nDxYR7zf9jMqg7cHCk0WtO54RSgxA_Fo"
+    }
+  ]
+}
